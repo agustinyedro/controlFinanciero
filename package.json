@@ -4,28 +4,35 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@capacitor/android": "^5.7.8",
+    "@capacitor/core": "^5.7.8",
+    "@capacitor/ios": "^5.7.8",
     "@headlessui/vue": "^1.7.17",
+    "@nuxtjs/supabase": "^2.0.3",
     "@sqlite.org/sqlite-wasm": "3.50.4-build1",
     "echarts": "^5.5.0",
     "lucide-vue-next": "^0.511.0",
+    "nuxt": "^3.12.0",
     "pinia": "^2.1.7",
     "vue": "^3.5.15",
-    "vue-echarts": "^6.7.3",
-    "vue-router": "^4.3.0"
+    "vue-echarts": "^6.7.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "^5.7.8",
+    "@nuxt/eslint": "^0.3.13",
+    "@nuxt/image": "^1.7.0",
+    "@nuxt/scripts": "^0.7.2",
+    "@nuxt/test-utils": "^3.13.1",
+    "@nuxt/ui": "^2.17.0",
+    "@pinia/nuxt": "^0.5.1",
     "@types/node": "^20.14.2",
-    "@vitejs/plugin-vue": "^5.2.4",
-    "autoprefixer": "^10.4.21",
-    "postcss": "^8.4.35",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5.5.3",
-    "vite": "^5.3.3",
-    "vue-tsc": "^2.0.26"
+    "typescript": "^5.5.3"
   }
 }

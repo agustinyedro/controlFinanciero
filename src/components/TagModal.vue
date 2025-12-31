@@ -101,7 +101,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useIcons } from '@/composables/useIcons'
+import { useIcons } from '~/composables/useIcons'
 import IconPicker from './IconPicker.vue'
 import type { Tag } from '../types'
 

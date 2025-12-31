@@ -47,8 +47,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useTheme } from '@/composables/useTheme'
-import { useUser } from '@/composables/useUser'
+import { useTheme } from '~/composables/useTheme'
+import { useUser } from '~/composables/useUser'
 import { Sun, Moon } from 'lucide-vue-next'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 

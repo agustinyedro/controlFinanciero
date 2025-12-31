@@ -1,1 +1,0 @@
-export { default } from "C:/proyectos/App - control financiero/control-financiero/node_modules/.pnpm/@nuxt+image@1.11.0_@netlify_4fc1967604e9f538ece6b33e3379d00d/node_modules/@nuxt/image/dist/runtime/components/NuxtImg.vue";

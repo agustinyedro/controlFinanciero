@@ -1,6 +1,5 @@
-import { ref, watch } from 'vue'
+import { computed } from 'vue'
 
-const THEME_KEY = 'app-theme'
 const availableThemes = [
   { id: 'light-default', name: 'Claro (Defecto)' },
   { id: 'light-mint', name: 'Claro (Menta)' },
@@ -8,28 +7,24 @@ const availableThemes = [
   { id: 'dark-dracula', name: 'Oscuro (Dracula)' },
 ]
 
-const currentTheme = ref(localStorage.getItem(THEME_KEY) || 'light-default')
-
 export function useTheme() {
-  const setTheme = (theme: string) => {
-    currentTheme.value = theme
-  }
+  const colorMode = useColorMode()
 
-  const initTheme = () => {
-    const savedTheme = localStorage.getItem(THEME_KEY)
-    if (savedTheme && availableThemes.some(t => t.id === savedTheme)) {
-      currentTheme.value = savedTheme
-    } else {
-      // Check for user's system preference
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      currentTheme.value = prefersDark ? 'dark-default' : 'light-default'
+  const currentTheme = computed({
+    get: () => colorMode.value,
+    set: (val) => {
+      colorMode.preference = val
     }
+  })
+
+  // Init is handled by colorMode module automatically
+  const initTheme = () => {
+    // No-op, left for compatibility if needed
   }
 
-  watch(currentTheme, (newTheme) => {
-    localStorage.setItem(THEME_KEY, newTheme)
-    document.documentElement.setAttribute('data-theme', newTheme)
-  }, { immediate: true })
+  const setTheme = (theme: string) => {
+    colorMode.preference = theme
+  }
 
   return {
     currentTheme,

@@ -222,9 +222,9 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useDatabaseStore } from '@/stores/database'
+import { useDatabaseStore } from '~/stores/database'
 import { storeToRefs } from 'pinia'
-import { useIcons } from '@/composables/useIcons'
+import { useIcons } from '~/composables/useIcons'
 import type { Transaction, Tag } from '../types'
 import {
   Listbox,

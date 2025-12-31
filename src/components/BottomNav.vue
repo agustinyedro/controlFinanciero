@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { showAddTransaction } from '@/composables/useModal'
+import { showAddTransaction } from '~/composables/useModal'
 import { 
   LayoutDashboard, 
   Wallet,

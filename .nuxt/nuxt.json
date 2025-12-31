@@ -1,9 +1,9 @@
 {
-  "_hash": "cg_XmjjxBudRErb8aLXb7B3z_Nj_SFzqlD9dxDAAZvU",
+  "_hash": "6qpJcoS3-6x2WkNMGCBLD9c3VK99cPC9v6hq6ncHXjE",
   "project": {
-    "rootDir": "C:/proyectos/App - control financiero/control-financiero"
+    "rootDir": "C:/proyectos/controlFinanciero"
   },
   "versions": {
-    "nuxt": "4.0.3"
+    "nuxt": "3.20.2"
   }
 }

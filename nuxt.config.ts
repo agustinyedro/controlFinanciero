@@ -1,12 +1,13 @@
-import tailwindcss from "@tailwindcss/vite";
+// import tailwindcss from "@tailwindcss/vite";
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  srcDir: 'src/',
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   ssr: false, // Importante: Desactivar SSR para Capacitor
   app: {
-    baseURL: "./", // Relative paths
+    baseURL: "./", // Relative paths for filesystem routing in Capacitor
     buildAssetsDir: "/_nuxt/",
     head: {
       title: "EcoTrack - Your Personal Finance Companion",
@@ -42,9 +43,14 @@ export default defineNuxtConfig({
       publicDir: ".output/public", // Ensure correct output
     },
   },
-  css: ["~/assets/css/main.css", "vue-sonner/style.css"],
+  css: ["~/assets/css/main.css"],
+  // vite: {
+  //   plugins: [tailwindcss()],
+  // },
   vite: {
-    plugins: [tailwindcss()],
+    build: {
+      minify: false
+    }
   },
 
   modules: [
@@ -55,5 +61,18 @@ export default defineNuxtConfig({
     "@nuxt/test-utils",
     "@nuxt/ui",
     "@pinia/nuxt",
+    "@nuxtjs/supabase",
   ],
+  pinia: {
+    storesDirs: ['./src/stores/**'],
+  },
+  supabase: {
+    redirect: false
+  },
+  colorMode: {
+    preference: 'light-default',
+    dataValue: 'theme', // Update data-theme attribute
+    classSuffix: '',
+    storageKey: 'app-theme'
+  }
 });

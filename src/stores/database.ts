@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
-import { db } from '@/services/sqlite'
-import type { Account, SavingsJar, SavingsJarTransaction, Tag, Transaction } from '@/types'
+import type { Account, SavingsJar, SavingsJarTransaction, Tag, Transaction } from '~/types'
 
 type ChartDataItem = { value: number, name: string, itemStyle: { color: string } };
 
@@ -26,7 +25,7 @@ export const useDatabaseStore = defineStore('database', {
       return state.transactions
         .filter(t => {
           if (!t.date) return false;
-          const txDate = new Date(t.date + 'T12:00:00'); // Use noon to avoid timezone shifts
+          const txDate = new Date(t.date + 'T12:00:00'); 
           return t.type === 'ingreso' && txDate.getMonth() === currentMonth && txDate.getFullYear() === currentYear
         })
         .reduce((sum, t) => sum + t.amount, 0)
@@ -37,7 +36,7 @@ export const useDatabaseStore = defineStore('database', {
       return state.transactions
         .filter(t => {
           if (!t.date) return false;
-          const txDate = new Date(t.date + 'T12:00:00'); // Use noon to avoid timezone shifts
+          const txDate = new Date(t.date + 'T12:00:00'); 
           return t.type === 'gasto' && txDate.getMonth() === currentMonth && txDate.getFullYear() === currentYear
         })
         .reduce((sum, t) => sum + t.amount, 0)
@@ -51,7 +50,7 @@ export const useDatabaseStore = defineStore('database', {
       return (year: number, month: number) => {
         const monthlyTransactions = state.transactions.filter(t => {
           if (!t.date) return false;
-          const txDate = new Date(t.date + 'T12:00:00'); // Use noon to avoid timezone shifts
+          const txDate = new Date(t.date + 'T12:00:00'); 
           return txDate.getFullYear() === year && txDate.getMonth() === month;
         });
         const income = monthlyTransactions.filter(t => t.type === 'ingreso').reduce((sum, t) => sum + t.amount, 0);
@@ -63,7 +62,7 @@ export const useDatabaseStore = defineStore('database', {
       return (type: 'ingreso' | 'gasto', year: number, month: number) => {
         const filteredTransactions = state.transactions.filter(t => {
           if (!t.date) return false;
-          const txDate = new Date(t.date + 'T12:00:00'); // Use noon to avoid timezone shifts
+          const txDate = new Date(t.date + 'T12:00:00'); 
           return t.type === type && txDate.getFullYear() === year && txDate.getMonth() === month;
         });
 
@@ -103,7 +102,7 @@ export const useDatabaseStore = defineStore('database', {
 
           const monthlyTransactions = state.transactions.filter(t => {
             if (!t.date) return false;
-            const txDate = new Date(t.date + 'T12:00:00'); // Use noon to avoid timezone shifts
+            const txDate = new Date(t.date + 'T12:00:00'); 
             return t.type === type && txDate.getMonth() === month && txDate.getFullYear() === year;
           });
 
@@ -147,10 +146,10 @@ export const useDatabaseStore = defineStore('database', {
 
         for (let i = months - 1; i >= 0; i--) {
           const d = new Date();
-          d.setMonth(d.getMonth() - i + 1, 0); // End of month `i` months ago
+          d.setMonth(d.getMonth() - i + 1, 0); 
           
           const year = d.getFullYear();
-          const month = d.getMonth() + 1; // 1-12
+          const month = d.getMonth() + 1; 
           const day = d.getDate();
           
           const endOfMonthStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -171,88 +170,129 @@ export const useDatabaseStore = defineStore('database', {
   actions: {
     async init() {
       if (this.isInitialized) return
-      await db.init()
-      this.fetchAll()
+      await this.fetchAll()
       this.isInitialized = true
     },
-    fetchAll() {
-      this.accounts = db.getAllAccounts()
-      this.savingsJars = db.getAllSavingsJars()
-      this.savingsJarTransactions = db.getAllSavingsJarTransactions()
-      this.tags = db.getAllTags()
-      this.transactions = db.getAllTransactions()
+    
+    async fetchAll() {
+      const supabase = useSupabaseClient()
+      
+      const { data: accounts } = await supabase.from('accounts').select('*')
+      if (accounts) this.accounts = accounts as Account[]
+      
+      const { data: jars } = await supabase.from('savings_jars').select('*')
+      if (jars) this.savingsJars = jars as SavingsJar[]
+      
+      const { data: jarTx } = await supabase.from('savings_jar_transactions').select('*')
+      if (jarTx) this.savingsJarTransactions = jarTx as SavingsJarTransaction[]
+      
+      const { data: tags } = await supabase.from('tags').select('*')
+      if (tags) this.tags = tags as Tag[]
+      
+      const { data: tx } = await supabase.from('transactions').select('*')
+      if (tx) this.transactions = tx as Transaction[]
     },
     
     // Account actions
-    addAccount(account: Omit<Account, 'id' | 'createdAt'>) {
-      db.addAccount(account)
-      this.fetchAll()
+    async addAccount(account: Omit<Account, 'id' | 'createdAt'>) {
+      const supabase = useSupabaseClient()
+      const user = useSupabaseUser()
+      if (!user.value) return 
+
+      const { error } = await supabase.from('accounts').insert({ ...account, user_id: user.value.id } as any)
+      if (!error) this.fetchAll()
     },
-    updateAccount(id: string, updates: Partial<Account>) {
-      db.updateAccount(id, updates)
-      this.fetchAll()
+    async updateAccount(id: string, updates: Partial<Account>) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('accounts').update(updates).eq('id', id)
+      if (!error) this.fetchAll()
     },
-    deleteAccount(id: string) {
-      db.deleteAccount(id)
-      this.fetchAll()
+    async deleteAccount(id: string) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('accounts').delete().eq('id', id)
+      if (!error) this.fetchAll()
     },
 
     // SavingsJar actions
-    addSavingsJar(jar: Omit<SavingsJar, 'id' | 'createdAt'>) {
-      db.addSavingsJar(jar)
-      this.fetchAll()
+    async addSavingsJar(jar: Omit<SavingsJar, 'id' | 'createdAt'>) {
+      const supabase = useSupabaseClient()
+      const user = useSupabaseUser()
+      if (!user.value) return 
+
+      const { error } = await supabase.from('savings_jars').insert({ ...jar, user_id: user.value.id } as any)
+      if (!error) this.fetchAll()
     },
-    updateSavingsJar(id: string, updates: Partial<SavingsJar>) {
-      db.updateSavingsJar(id, updates)
-      this.fetchAll()
+    async updateSavingsJar(id: string, updates: Partial<SavingsJar>) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('savings_jars').update(updates).eq('id', id)
+      if (!error) this.fetchAll()
     },
-    deleteSavingsJar(id: string) {
-      db.deleteSavingsJar(id)
-      this.fetchAll()
+    async deleteSavingsJar(id: string) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('savings_jars').delete().eq('id', id)
+      if (!error) this.fetchAll()
     },
-    performJarTransaction(jarId: string, amount: number) {
+    async performJarTransaction(jarId: string, amount: number) {
+      const supabase = useSupabaseClient()
+      const user = useSupabaseUser()
+      if (!user.value) return
+
       const jar = this.savingsJars.find(j => j.id === jarId);
       if (!jar) return;
 
       const transactionData = {
         jarId,
         amount,
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toISOString(), // Use full timestamp for db
+        user_id: user.value.id
       };
-      db.addSavingsJarTransaction(transactionData as any);
+      
+      await supabase.from('savings_jar_transactions').insert(transactionData as any);
 
-      const newCurrentAmount = jar.currentAmount + amount;
-      db.updateSavingsJar(jarId, { currentAmount: newCurrentAmount });
+      const newCurrentAmount = Number(jar.currentAmount) + Number(amount);
+      await supabase.from('savings_jars').update({ currentAmount: newCurrentAmount }).eq('id', jarId);
 
       this.fetchAll();
     },
 
     // Tag actions
-    addTag(tag: Omit<Tag, 'id' | 'createdAt'>) {
-      db.addTag(tag)
-      this.fetchAll()
+    async addTag(tag: Omit<Tag, 'id' | 'createdAt'>) {
+      const supabase = useSupabaseClient()
+      const user = useSupabaseUser()
+      if (!user.value) return 
+
+      const { error } = await supabase.from('tags').insert({ ...tag, user_id: user.value.id } as any)
+      if (!error) this.fetchAll()
     },
-    updateTag(id: string, updates: Partial<Tag>) {
-      db.updateTag(id, updates)
-      this.fetchAll()
+    async updateTag(id: string, updates: Partial<Tag>) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('tags').update(updates).eq('id', id)
+      if (!error) this.fetchAll()
     },
-    deleteTag(id: string) {
-      db.deleteTag(id)
-      this.fetchAll()
+    async deleteTag(id: string) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('tags').delete().eq('id', id)
+      if (!error) this.fetchAll()
     },
 
     // Transaction actions
-    addTransaction(transaction: Omit<Transaction, 'id' | 'createdAt'>) {
-      db.addTransaction(transaction)
-      this.fetchAll()
+    async addTransaction(transaction: Omit<Transaction, 'id' | 'createdAt'>) {
+      const supabase = useSupabaseClient()
+      const user = useSupabaseUser()
+      if (!user.value) return 
+
+      const { error } = await supabase.from('transactions').insert({ ...transaction, user_id: user.value.id } as any)
+      if (!error) this.fetchAll()
     },
-    updateTransaction(id: string, updates: Partial<Transaction>) {
-      db.updateTransaction(id, updates)
-      this.fetchAll()
+    async updateTransaction(id: string, updates: Partial<Transaction>) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('transactions').update(updates).eq('id', id)
+      if (!error) this.fetchAll()
     },
-    deleteTransaction(id: string) {
-      db.deleteTransaction(id)
-      this.fetchAll()
+    async deleteTransaction(id: string) {
+      const supabase = useSupabaseClient()
+      const { error } = await supabase.from('transactions').delete().eq('id', id)
+      if (!error) this.fetchAll()
     },
   }
 })

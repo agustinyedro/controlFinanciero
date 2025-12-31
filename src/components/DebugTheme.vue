@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { useTheme } from '@/composables/useTheme';
+import { useTheme } from '~/composables/useTheme';
 import { ref, onMounted, watch } from 'vue';
 
 const { currentTheme } = useTheme();

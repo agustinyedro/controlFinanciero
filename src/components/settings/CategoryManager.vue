@@ -89,9 +89,9 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { useDatabaseStore } from '@/stores/database'
+import { useDatabaseStore } from '~/stores/database'
 import { storeToRefs } from 'pinia'
-import { useIcons } from '@/composables/useIcons'
+import { useIcons } from '~/composables/useIcons'
 import { Plus, Edit, Trash2, TrendingUp, TrendingDown } from 'lucide-vue-next'
 import TagModal from '../TagModal.vue'
 import type { Tag } from '../../types'

@@ -11,5 +11,5 @@
 
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
-import { showAddTransaction } from '@/composables/useModal'
+import { showAddTransaction } from '~/composables/useModal'
 </script>

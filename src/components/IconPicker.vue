@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useIcons } from '@/composables/useIcons'
+import { useIcons } from '~/composables/useIcons'
 
 const props = defineProps<{
   currentIcon?: string
